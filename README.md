@@ -17,7 +17,7 @@ The `android/` folder holds an Android app (Android 8+). It opens openfront.io f
 **Install:** on your phone, open the repository's **Releases** → **OpenFront Autopilot – Android (latest build)**. Download `OpenFrontAutopilot.apk` and open it. When Android asks, allow *Install unknown apps* for your browser. GitHub Actions rebuilds the APK every time the script or the app changes, and new versions install over the old one.
 
 **Notes:**
-- The app keeps the screen on while it's open. The bot only runs while the app is open on screen, so leave the phone on a charger.
+- The app keeps the screen on while it's open. Leaving the app (home button, another app) no longer ends the game: a notification keeps it running in the background, even with the screen off. Back no longer leaves a game; it asks before quitting. Leave the phone on a charger.
 - The app doesn't use an accessibility service. It reads the game state directly, which is much more precise than tapping on the screen.
 - Discord sign-in happens inside the app, and the account stays signed in after the app is closed.
 - Google sign-in doesn't work inside apps like this (Google blocks it), so the app says so instead of opening the browser. Play as a guest or sign in with Discord.

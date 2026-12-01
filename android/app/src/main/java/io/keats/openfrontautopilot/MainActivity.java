@@ -55,6 +55,9 @@ public class MainActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         script = loadScript();
         createWebView();
+        // Leaving the app (home button, another app) must not end the game.
+        if (Build.VERSION.SDK_INT >= 33) requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
+        startForegroundService(new Intent(this, KeepAliveService.class));
         if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) {
             web.loadUrl(HOME);
         }
@@ -64,6 +67,9 @@ public class MainActivity extends Activity {
     private void createWebView() {
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#0F141C"));
+        // Keep the page's process important while the app is not visible, so
+        // Android doesn't kill it (and the game) first.
+        web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
         setContentView(web);
         goImmersive();
 
@@ -230,7 +236,10 @@ public class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     @Override
     public void onBackPressed() {
-        if (web != null && web.canGoBack()) {
+        // Going back from the game page leaves the game: only go back on other
+        // pages (e.g. the Discord sign-in), otherwise just ask.
+        String url = web != null ? web.getUrl() : null;
+        if (web != null && web.canGoBack() && url != null && !isGameUrl(Uri.parse(url))) {
             web.goBack();
             return;
         }
@@ -243,6 +252,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        stopService(new Intent(this, KeepAliveService.class));
         if (web != null) {
             web.destroy();
             web = null;
